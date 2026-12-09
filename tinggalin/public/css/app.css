@@ -1,0 +1,696 @@
+/* ===== Tinggal.in colours ===== */
+:root {
+    --tinggal-primary: #357a45;
+    --tinggal-hover:   #296137;
+    --tinggal-dark:    #1f4f2c;
+    --tinggal-light:   #dceee0;
+    --tinggal-accent:  #93c5a0;
+    --tinggal-bg:      #f6f1e7;
+    --tinggal-surface: #fffcf6;
+    --tinggal-border:  #e8e0d0;
+
+    --bs-primary: #357a45;
+    --bs-primary-rgb: 53, 122, 69;
+    --bs-link-color: #357a45;
+    --bs-link-color-rgb: 53, 122, 69;
+    --bs-link-hover-color: #296137;
+    --bs-link-hover-color-rgb: 41, 97, 55;
+
+    /* Font */
+    --bs-body-font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+    background-color: var(--tinggal-bg);
+}
+
+/* ===== Navbar ===== */
+.site-header {
+    background-color: var(--tinggal-surface);
+    --bs-border-color: var(--tinggal-border);
+}
+
+/* ===== Buttons ===== */
+.btn-primary {
+    --bs-btn-bg: #357a45;
+    --bs-btn-border-color: #357a45;
+    --bs-btn-hover-bg: #296137;
+    --bs-btn-hover-border-color: #296137;
+    --bs-btn-active-bg: #1f4f2c;
+    --bs-btn-active-border-color: #1f4f2c;
+    --bs-btn-disabled-bg: #357a45;
+    --bs-btn-disabled-border-color: #357a45;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #357a45;
+    --bs-btn-border-color: #357a45;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #357a45;
+    --bs-btn-hover-border-color: #357a45;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #357a45;
+    --bs-btn-active-border-color: #357a45;
+}
+
+/* ===== Nav pills (room filter, sidebar) ===== */
+.nav-pills {
+    --bs-nav-pills-link-active-bg: #357a45;
+}
+
+/* ===== Form focus colours (no CSS variables for these) ===== */
+.form-control:focus,
+.form-select:focus {
+    border-color: #93c5a0;
+    box-shadow: 0 0 0 0.25rem rgba(53, 122, 69, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: #357a45;
+    border-color: #357a45;
+}
+
+/* ===== Logo ===== */
+.navbar-brand {
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: var(--tinggal-dark);
+    letter-spacing: -0.02em;
+}
+
+.brand-logo {
+    height: 32px;
+    width: auto;
+}
+
+/* ===== Footer ===== */
+.site-footer {
+    background-color: var(--tinggal-dark);
+    color: var(--tinggal-bg);
+}
+
+.footer-brand {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--tinggal-bg);
+    text-decoration: none;
+}
+
+.footer-logo {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--tinggal-bg);
+    border-radius: 0.6rem;
+}
+
+.footer-logo img {
+    height: 28px;
+    width: auto;
+}
+
+.footer-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.footer-text {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.9rem;
+}
+
+.footer-text a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.footer-text a:hover {
+    color: var(--tinggal-bg);
+}
+
+.footer-line {
+    border-color: rgba(255, 255, 255, 0.2);
+    opacity: 1;
+}
+
+/* ===== Cards ===== */
+.card {
+    --bs-card-bg: var(--tinggal-surface);
+    --bs-card-border-color: var(--tinggal-border);
+}
+
+/* ===== Hero ===== */
+.hero {
+    background-color: var(--tinggal-dark);
+    background-image: url('../images/banner/hero.png');
+    background-size: cover;
+    background-position: right center;
+    color: var(--tinggal-bg);
+    padding: 5rem 0 7rem;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: rgba(255, 255, 255, 0.15);
+    padding: 0.3rem 0.8rem;
+    border-radius: 50rem;
+    font-size: 0.85rem;
+}
+
+.hero-title {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.hero-text {
+    font-size: 1.1rem;
+    max-width: 30rem;
+    color: rgba(246, 241, 231, 0.8);
+}
+
+/* Phones & tablets: darken the picture so the text stays readable */
+@media (max-width: 991.98px) {
+    .hero {
+        background-image:
+            linear-gradient(rgba(31, 79, 44, 0.85), rgba(31, 79, 44, 0.85)),
+            url('../images/banner/hero.png');
+    }
+}
+
+/* ===== Stats card ===== */
+.stats-card {
+    margin-top: -3.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.stats-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--tinggal-dark);
+}
+
+.stats-icon {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--tinggal-primary);
+}
+
+.stats-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color);
+}
+
+/* Lines between the 4 items (only when they're in one row) */
+@media (min-width: 768px) {
+    .stats-item + .stats-item {
+        border-left: 1px solid var(--tinggal-border);
+    }
+}
+
+/* ===== Login ===== */
+.login-page {
+    background: radial-gradient(circle at top left, var(--tinggal-primary), var(--tinggal-dark) 60%);
+}
+
+.login-card {
+    max-width: 980px;
+}
+
+.login-back {
+    color: var(--bs-secondary-color);
+    text-decoration: none;
+}
+
+.login-back:hover {
+    color: var(--tinggal-primary);
+}
+
+.login-brand {
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: var(--tinggal-dark);
+    text-decoration: none;
+}
+
+.login-title {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.login-demo {
+    background-color: var(--tinggal-bg);
+}
+
+.login-panel {
+    background-image:
+        linear-gradient(to top, rgba(31, 79, 44, 0.95), rgba(31, 79, 44, 0.2)),
+        url('../images/rooms/kamar-deluxe-1.png');
+    background-size: cover;
+    background-position: center;
+    color: var(--tinggal-bg);
+    min-height: 34rem;
+}
+
+.login-panel-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.login-panel-text {
+    color: rgba(246, 241, 231, 0.8);
+}
+
+/* ===== Dashboard layout ===== */
+.dashboard-content {
+    min-width: 0;
+}
+
+.sidebar {
+    --bs-offcanvas-bg: var(--tinggal-dark);
+    --bs-offcanvas-color: var(--tinggal-bg);
+    --bs-offcanvas-width: 260px;
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        width: 260px;
+        flex-shrink: 0;
+        background-color: var(--tinggal-dark) !important;
+    }
+}
+
+.sidebar-brand {
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-brand-text {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--tinggal-bg);
+}
+
+.sidebar-role {
+    font-size: 0.8rem;
+    color: rgba(246, 241, 231, 0.6);
+}
+
+.sidebar .nav-pills {
+    --bs-nav-pills-link-active-bg: rgba(255, 255, 255, 0.12);
+    --bs-nav-pills-link-active-color: #fff;
+}
+
+.sidebar .nav-link {
+    color: rgba(246, 241, 231, 0.8);
+}
+
+.sidebar .nav-link:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.topbar {
+    background-color: var(--tinggal-surface);
+    --bs-border-color: var(--tinggal-border);
+}
+
+.topbar-search {
+    width: 100%;
+    max-width: 340px;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--tinggal-light);
+    color: var(--tinggal-dark);
+    font-weight: 700;
+}
+
+.dashboard-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.25rem;
+}
+
+/* ===== Owner dashboard ===== */
+.progress {
+    --bs-progress-bg: var(--tinggal-light);
+    --bs-progress-bar-bg: var(--tinggal-primary);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0.25rem;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--tinggal-dark);
+    margin-bottom: 0;
+}
+
+.stat-text {
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color);
+    margin: 0.75rem 0 0;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background-color: var(--tinggal-light);
+    color: var(--tinggal-dark);
+    font-size: 1.2rem;
+}
+
+.stat-icon-warning {
+    background-color: #fdf0c8;
+    color: #8a6100;
+}
+
+/* The green income card */
+.stat-card-primary {
+    background: linear-gradient(135deg, var(--tinggal-primary), var(--tinggal-dark));
+}
+
+.stat-card-primary .stat-label,
+.stat-card-primary .stat-text {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.stat-card-primary .stat-value {
+    color: #fff;
+}
+
+.stat-card-primary .stat-icon {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 0.85rem;
+}
+
+/* ===== Charts ===== */
+.chart-total {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--tinggal-primary);
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 0.4rem;
+}
+
+/* Bar chart (HTML + CSS) */
+.bar-chart {
+    display: flex;
+    align-items: stretch;
+    gap: 1rem;
+    height: 240px;
+    padding: 0;
+}
+
+.bar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bar-track {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.bar {
+    width: 100%;
+    max-width: 48px;
+    background: linear-gradient(to top, var(--tinggal-primary), var(--tinggal-accent));
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.bar-label {
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+}
+
+/* Donut chart (CSS only) */
+.donut {
+    position: relative;
+    width: 180px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--tinggal-primary) 0 39%,
+        var(--tinggal-accent) 39% 94%,
+        #e0a43a 94% 100%
+    );
+}
+
+.donut::after {
+    content: "";
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    background-color: var(--tinggal-surface);
+}
+
+.legend-occupied    { background-color: var(--tinggal-primary); }
+.legend-available   { background-color: var(--tinggal-accent); }
+.legend-maintenance { background-color: #e0a43a; }
+
+/* ===== Landing sections ===== */
+.section {
+    padding: 4.5rem 0;
+}
+
+.section-surface {
+    background-color: var(--tinggal-surface);
+}
+
+/* Keep section headings visible below the sticky navbar when jumping to #kamar etc. */
+section[id] {
+    scroll-margin-top: 5rem;
+}
+
+.section-eyebrow {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tinggal-primary);
+    margin-bottom: 0.25rem;
+}
+
+.section-title {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--tinggal-dark);
+}
+
+.room-card .card-img-top {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.room-card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+}
+
+.room-card-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.room-icons {
+    color: var(--bs-secondary-color);
+}
+
+.room-price {
+    font-weight: 800;
+    color: var(--tinggal-dark);
+}
+
+.room-price span {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
+.badge-available {
+    background-color: var(--tinggal-light);
+    color: var(--tinggal-dark);
+}
+
+.feature-icon {
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    background-color: var(--tinggal-light);
+    color: var(--tinggal-dark);
+    font-size: 1.4rem;
+}
+
+.feature-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+/* ===== Detail Kamar ===== */
+.breadcrumb {
+    --bs-breadcrumb-item-active-color: var(--bs-secondary-color);
+}
+
+.gallery-main {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.gallery-thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 3px solid transparent;
+    opacity: 0.75;
+}
+
+.gallery-thumb.active {
+    border-color: var(--tinggal-primary);
+    opacity: 1;
+}
+
+.room-title {
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--tinggal-dark);
+}
+
+.room-detail-price {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--tinggal-primary);
+}
+
+.room-detail-price span {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
+.facility-icon {
+    color: var(--tinggal-primary);
+    margin-right: 0.75rem;
+}
+
+.cta-card {
+    background-color: var(--tinggal-light);
+    color: var(--tinggal-dark);
+}
+
+.nav-tabs {
+    --bs-nav-tabs-border-color: var(--tinggal-border);
+    --bs-nav-tabs-link-active-bg: var(--tinggal-surface);
+    --bs-nav-tabs-link-active-border-color: var(--tinggal-border) var(--tinggal-border) var(--tinggal-surface);
+    --bs-nav-link-color: var(--bs-secondary-color);
+    --bs-nav-link-hover-color: var(--tinggal-primary);
+}
+
+.nav-tabs .nav-link.active {
+    font-weight: 700;
+    color: var(--tinggal-dark);
+}
+
+.tab-panel {
+    background-color: var(--tinggal-surface);
+    border: 1px solid var(--tinggal-border);
+    border-top: 0;
+    border-radius: 0 0 1rem 1rem;
+}
+
+/* ===== Tenant bills ===== */
+.bill-hero {
+    background: linear-gradient(135deg, var(--tinggal-primary), var(--tinggal-dark));
+    color: #fff;
+}
+
+.bill-period {
+    font-size: 1rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.bill-amount {
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.bill-note {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.bill-note strong {
+    color: #fff;
+}
+
+.bank-info dt {
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: var(--bs-secondary-color);
+}
+
+.bank-info dd {
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}

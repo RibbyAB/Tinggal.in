@@ -1,0 +1,6 @@
+vendor/
+node_modules/
+.env
+/tinggalin/vendor/
+/tinggalin/node_modules/
+/tinggalin/.env
