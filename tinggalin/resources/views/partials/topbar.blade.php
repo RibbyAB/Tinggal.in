@@ -6,13 +6,15 @@
         <i class="bi bi-list" aria-hidden="true"></i>
     </button>
 
-    <form class="topbar-search d-none d-md-block" role="search" action="#">
-        <label for="search" class="visually-hidden">{{ __('Cari') }}</label>
-        <div class="input-group">
-            <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-            <input type="search" id="search" class="form-control" placeholder="{{ __('Cari...') }}">
-        </div>
-    </form>
+    @if (in_array($role, ['Owner', 'Admin']))
+        <form class="topbar-search d-none d-md-block" role="search" method="GET" action="{{ route('owner.rooms.index') }}">
+            <label for="search" class="visually-hidden">{{ __('Cari kamar') }}</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input type="search" id="search" name="search" class="form-control" value="{{ request()->routeIs('owner.rooms.index') ? request('search') : '' }}" placeholder="{{ __('Cari kamar...') }}">
+            </div>
+        </form>
+    @endif
 
     <div class="ms-auto d-flex align-items-center gap-3">
 
@@ -21,12 +23,14 @@
             <a href="{{ route('lang.switch', 'en') }}" hreflang="en">EN</a>
         </p>
 
-        <button type="button" class="btn btn-light rounded-circle position-relative" aria-label="{{ __('Notifikasi') }}">
+        <a href="{{ $notifUrl }}" class="btn btn-light rounded-circle position-relative" aria-label="{{ __('Notifikasi') }}">
             <i class="bi bi-bell" aria-hidden="true"></i>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                3<span class="visually-hidden"> {{ __('notifikasi baru') }}</span>
-            </span>
-        </button>
+            @if ($notifCount > 0)
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    {{ $notifCount }}<span class="visually-hidden"> {{ __('notifikasi baru') }}</span>
+                </span>
+            @endif
+        </a>
 
         <div class="dropdown">
             <button class="btn d-flex align-items-center gap-2 dropdown-toggle" type="button"
@@ -38,9 +42,16 @@
                 </span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="#">{{ __('Profil') }}</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="{{ route('home') }}">{{ __('Keluar') }}</a></li>
+                @if ($role === 'Tenant')
+                    <li><a class="dropdown-item" href="{{ route('tenant.profile') }}">{{ __('Profil') }}</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                @endif
+                <li>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item">{{ __('Keluar') }}</button>
+                    </form>
+                </li>
             </ul>
         </div>
 

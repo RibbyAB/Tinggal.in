@@ -1,0 +1,16 @@
+.git
+design
+js
+index.html
+styles.css
+tinggalin/vendor
+tinggalin/node_modules
+tinggalin/.env
+tinggalin/.env.*
+!tinggalin/.env.example
+tinggalin/database/database.sqlite
+tinggalin/storage/logs/*
+tinggalin/storage/framework/views/*
+tinggalin/storage/framework/cache/data/*
+tinggalin/storage/framework/sessions/*
+tinggalin/bootstrap/cache/*.php

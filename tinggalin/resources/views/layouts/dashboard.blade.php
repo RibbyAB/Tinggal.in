@@ -23,6 +23,25 @@
             @include('partials.topbar')
 
             <main class="flex-grow-1 p-3 p-lg-4">
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Tutup') }}"></button>
+                    </div>
+                @endif
+                @if (session('info'))
+                    <div class="alert alert-info alert-dismissible fade show" role="status">
+                        {{ session('info') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Tutup') }}"></button>
+                    </div>
+                @endif
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Tutup') }}"></button>
+                    </div>
+                @endif
+
                 @yield('content')
             </main>
             
@@ -34,6 +53,14 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @if ($errors->any() && old('_modal'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var el = document.getElementById(@json(old('_modal')));
+                if (el) { bootstrap.Modal.getOrCreateInstance(el).show(); }
+            });
+        </script>
+    @endif
     @stack('scripts')
 </body>
 </html>

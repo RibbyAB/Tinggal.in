@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', __('Kamar :number', ['number' => $room]))
+@section('title', __('Kamar :number', ['number' => $room->room_number]))
 
 @section('content')
     <div class="container py-4">
@@ -10,7 +10,7 @@
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}">{{ __('Beranda') }}</a></li>
                 <li class="breadcrumb-item"><a href="{{ route('home') }}#kamar">{{ __('Kamar') }}</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ __('Kamar :number', ['number' => $room]) }}</li>
+                <li class="breadcrumb-item active" aria-current="page">{{ __('Kamar :number', ['number' => $room->room_number]) }}</li>
             </ol>
         </nav>
 
@@ -18,12 +18,12 @@
 
             {{-- Gallery --}}
             <section class="col-lg-7" aria-label="{{ __('Foto kamar') }}">
-                <img src="{{ asset('images/rooms/kamar-deluxe-1.png') }}" class="gallery-main rounded-4 mb-3"
-                     alt="{{ __('Foto Kamar :number', ['number' => $room]) }}">
+                <img src="{{ asset($room->image) }}" class="gallery-main rounded-4 mb-3"
+                     alt="{{ __('Foto Kamar :number', ['number' => $room->room_number]) }}">
 
                 <ul class="row g-3 list-unstyled mb-0">
                     <li class="col-3">
-                        <img src="{{ asset('images/rooms/kamar-deluxe-1.png') }}" class="gallery-thumb active rounded-3" alt="{{ __('Foto :number', ['number' => 1]) }}">
+                        <img src="{{ asset($room->image) }}" class="gallery-thumb active rounded-3" alt="{{ __('Foto :number', ['number' => 1]) }}">
                     </li>
                     <li class="col-3">
                         <img src="{{ asset('images/rooms/kamar-deluxe-2.png') }}" class="gallery-thumb rounded-3" alt="{{ __('Foto :number', ['number' => 2]) }}">
@@ -40,28 +40,29 @@
             {{-- Room info --}}
             <section class="col-lg-5" aria-labelledby="room-title">
                 <p class="mb-2">
-                    <span class="badge rounded-pill text-bg-light border">Deluxe</span>
-                    <span class="badge rounded-pill badge-available">
-                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ __('Tersedia') }}
-                    </span>
+                    <span class="badge rounded-pill text-bg-light border">{{ ucfirst(strtolower($room->type)) }}</span>
+                    @if ($room->status === 'AVAILABLE')
+                        <span class="badge rounded-pill badge-available">
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ __('Tersedia') }}
+                        </span>
+                    @else
+                        <span class="badge rounded-pill text-bg-secondary">{{ __('Terisi') }}</span>
+                    @endif
                 </p>
 
-                <h1 id="room-title" class="room-title mb-1">{{ __('Kamar :number', ['number' => $room]) }}</h1>
+                <h1 id="room-title" class="room-title mb-1">{{ __('Kamar :number', ['number' => $room->room_number]) }}</h1>
                 <p class="text-secondary mb-3">
-                    <i class="bi bi-building" aria-hidden="true"></i> {{ __('Lantai :floor', ['floor' => 2]) }} ·
-                    <i class="bi bi-people" aria-hidden="true"></i> {{ __('Kapasitas :people orang', ['people' => 2]) }}
+                    <i class="bi bi-building" aria-hidden="true"></i> {{ __('Lantai :floor', ['floor' => $room->floor]) }} ·
+                    <i class="bi bi-people" aria-hidden="true"></i> {{ __('Kapasitas :people orang', ['people' => $room->capacity]) }}
                 </p>
 
-                <p class="room-detail-price mb-4">Rp 1.800.000 <span>/{{ __('bulan') }}</span></p>
+                <p class="room-detail-price mb-4">{{ \App\Support\Money::format($room->price) }} <span>/{{ __('bulan') }}</span></p>
 
                 <h2 class="h6 fw-bold">{{ __('Fasilitas kamar') }}</h2>
                 <ul class="list-group mb-4">
-                    <li class="list-group-item"><i class="bi bi-snow facility-icon" aria-hidden="true"></i>AC</li>
-                    <li class="list-group-item"><i class="bi bi-droplet facility-icon" aria-hidden="true"></i>{{ __('Kamar mandi dalam') }}</li>
-                    <li class="list-group-item"><i class="bi bi-wifi facility-icon" aria-hidden="true"></i>WiFi</li>
-                    <li class="list-group-item"><i class="bi bi-archive facility-icon" aria-hidden="true"></i>{{ __('Lemari pakaian') }}</li>
-                    <li class="list-group-item"><i class="bi bi-lamp facility-icon" aria-hidden="true"></i>{{ __('Meja & lampu belajar') }}</li>
-                    <li class="list-group-item"><i class="bi bi-p-circle facility-icon" aria-hidden="true"></i>{{ __('Parkir motor') }}</li>
+                    @foreach ($room->facility_list as $facility)
+                        <li class="list-group-item"><i class="bi {{ \App\Models\Room::facilityIcon($facility) }} facility-icon" aria-hidden="true"></i>{{ $facility }}</li>
+                    @endforeach
                 </ul>
 
                 <aside class="cta-card rounded-4 p-4" aria-labelledby="cta-title">
@@ -99,7 +100,7 @@
 
             <div class="tab-content tab-panel p-4">
                 <div class="tab-pane fade show active" id="pane-description" role="tabpanel" aria-labelledby="tab-description" tabindex="0">
-                    <p>{{ __('Kamar Deluxe di lantai 2 dengan jendela menghadap taman. Cocok untuk mahasiswa atau pekerja yang butuh ruang tenang — sudah termasuk kasur, lemari, meja belajar, dan kamar mandi dalam.') }}</p>
+                    <p>{{ $room->description }}</p>
                     <p class="small text-secondary mb-0">
                         <i class="bi bi-info-circle" aria-hidden="true"></i>
                         {{ __('Harga sewa dikunci saat check-in. Perubahan harga kamar di kemudian hari tidak memengaruhi tagihanmu.') }}
@@ -130,48 +131,22 @@
             </div>
 
             <div class="row row-cols-1 row-cols-md-3 g-4">
-                <div class="col">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-deluxe-2.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 301]) }}">
-                        <div class="card-body d-flex justify-content-between align-items-center">
-                            <div>
-                                <h3 class="room-card-title mb-0">
-                                    <a href="{{ route('rooms.show', 301) }}" class="stretched-link">{{ __('Kamar :number', ['number' => 301]) }}</a>
-                                </h3>
-                                <p class="small text-secondary mb-0">Deluxe</p>
+                @foreach ($others as $other)
+                    <div class="col">
+                        <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                            <img src="{{ asset($other->image) }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => $other->room_number]) }}">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h3 class="room-card-title mb-0">
+                                        <a href="{{ route('rooms.show', $other->room_number) }}" class="stretched-link">{{ __('Kamar :number', ['number' => $other->room_number]) }}</a>
+                                    </h3>
+                                    <p class="small text-secondary mb-0">{{ ucfirst(strtolower($other->type)) }}</p>
+                                </div>
+                                <p class="room-price mb-0">{{ \App\Support\Money::format($other->price) }}</p>
                             </div>
-                            <p class="room-price mb-0">Rp 1.800.000</p>
-                        </div>
-                    </article>
-                </div>
-                <div class="col">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-standard-1.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 206]) }}">
-                        <div class="card-body d-flex justify-content-between align-items-center">
-                            <div>
-                                <h3 class="room-card-title mb-0">
-                                    <a href="{{ route('rooms.show', 206) }}" class="stretched-link">{{ __('Kamar :number', ['number' => 206]) }}</a>
-                                </h3>
-                                <p class="small text-secondary mb-0">Standard</p>
-                            </div>
-                            <p class="room-price mb-0">Rp 1.200.000</p>
-                        </div>
-                    </article>
-                </div>
-                <div class="col">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-vip-1.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 205]) }}">
-                        <div class="card-body d-flex justify-content-between align-items-center">
-                            <div>
-                                <h3 class="room-card-title mb-0">
-                                    <a href="{{ route('rooms.show', 205) }}" class="stretched-link">{{ __('Kamar :number', ['number' => 205]) }}</a>
-                                </h3>
-                                <p class="small text-secondary mb-0">VIP</p>
-                            </div>
-                            <p class="room-price mb-0">Rp 2.500.000</p>
-                        </div>
-                    </article>
-                </div>
+                        </article>
+                    </div>
+                @endforeach
             </div>
         </section>
 

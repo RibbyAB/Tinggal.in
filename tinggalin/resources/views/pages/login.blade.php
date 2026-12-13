@@ -16,12 +16,12 @@
 </head>
 
 <body class="login-page">
-    <main class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+    <main class="container min-vh-100 d-flex align-items-center justify-content-center py-3 py-lg-4">
         <div class="card login-card border-0 shadow-lg rounded-4 overflow-hidden w-100">
             <div class="row g-0">
 
-                <section class="col-lg-6 p-4 p-md-5" aria-labelledby="login-title">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
+                <section class="col-lg-6 p-4 p-xl-5" aria-labelledby="login-title">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
                         <a href="{{ route('home') }}" class="login-back small">
                             <i class="bi bi-arrow-left" aria-hidden="true"></i>
                             {{ __('Kembali ke beranda') }}
@@ -32,27 +32,34 @@
                         </p>
                     </div>
 
-                    <a href="{{ route('home') }}" class="login-brand d-inline-flex align-items-center gap-2 mb-4">
+                    <a href="{{ route('home') }}" class="login-brand d-inline-flex align-items-center gap-2 mb-3">
                         <img src="{{ asset('images/logo/logo.png') }}" alt="" class="brand-logo">
                         Tinggal.in
                     </a>
 
                     <h1 id="login-title" class="login-title mb-1">{{ __('Selamat datang kembali') }}</h1>
-                    <p class="text-secondary mb-4">{{ __('Masuk untuk mengelola kost atau membayar tagihanmu.') }}</p>
+                    <p class="text-secondary mb-3">{{ __('Masuk untuk mengelola kost atau membayar tagihanmu.') }}</p>
 
-                    <form action="{{ route('login') }}" method="POST">
+                    @if (session('success'))
+                        <div class="alert alert-success py-2 small" role="status">{{ session('success') }}</div>
+                    @endif
+
+                    <form action="{{ route('login.attempt') }}" method="POST">
                         @csrf
 
                         <div class="mb-3">
                             <label for="email" class="form-label">Email</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-envelope" aria-hidden="true"></i></span>
-                                <input type="email" id="email" name="email" class="form-control"
-                                       placeholder="nama@email.com" autocomplete="email" required>
+                                <input type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror"
+                                       value="{{ old('email') }}" placeholder="nama@email.com" autocomplete="email" required autofocus>
                             </div>
+                            @error('email')
+                                <div class="text-danger small mt-1" role="alert">{{ $message }}</div>
+                            @enderror
                         </div>
 
-                        <div class="mb-4">
+                        <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-lock" aria-hidden="true"></i></span>
@@ -68,17 +75,17 @@
                         <button type="submit" class="btn btn-primary btn-lg w-100">{{ __('Masuk') }}</button>
                     </form>
 
-                    <aside class="login-demo rounded-3 p-3 mt-4 small" aria-labelledby="demo-title">
-                        <p id="demo-title" class="fw-semibold mb-2">
-                            <i class="bi bi-info-circle" aria-hidden="true"></i>
-                            {{ __('Akun demo') }} · password: password123
-                        </p>
-                        <dl class="mb-0 text-secondary">
-                            <div><dt class="d-inline fw-normal">Owner</dt> — <dd class="d-inline">owner@tinggal.in</dd></div>
-                            <div><dt class="d-inline fw-normal">Admin</dt> — <dd class="d-inline">admin@tinggal.in</dd></div>
-                            <div><dt class="d-inline fw-normal">Tenant</dt> — <dd class="d-inline">tenant@tinggal.in</dd></div>
-                        </dl>
-                    </aside>
+                    @if (config('app.show_demo_accounts'))
+                        <aside class="login-demo rounded-3 p-3 mt-3 small" aria-labelledby="demo-accounts">
+                            <h2 id="demo-accounts" class="h6 fw-bold mb-2">{{ __('Akun demo') }}</h2>
+                            <ul class="list-unstyled mb-1">
+                                <li>Owner: <code>owner@tinggal.in</code></li>
+                                <li>Admin: <code>admin@tinggal.in</code></li>
+                                <li>Tenant: <code>tenant@tinggal.in</code></li>
+                            </ul>
+                            <p class="mb-0 text-secondary">Password: <code>password123</code></p>
+                        </aside>
+                    @endif
 
                 </section>
                 <div class="col-lg-6 d-none d-lg-flex align-items-end login-panel p-5">

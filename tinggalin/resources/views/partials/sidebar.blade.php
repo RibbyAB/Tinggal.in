@@ -22,34 +22,35 @@
         <nav aria-label="{{ __('Menu dashboard') }}">
             <ul class="nav nav-pills flex-column gap-1">
 
-                @if ($role === 'Owner')
+                @php
+                    $items = in_array($role, ['Owner', 'Admin'])
+                        ? array_filter([
+                            ['owner.dashboard', 'bi-grid-1x2', 'Dashboard', 'owner.dashboard'],
+                            ['owner.rooms.index', 'bi-door-open', __('Kamar'), 'owner.rooms.*'],
+                            ['owner.tenants.index', 'bi-people', __('Penghuni'), 'owner.tenants.*'],
+                            ['owner.rentals.index', 'bi-key', __('Sewa'), 'owner.rentals.*'],
+                            ['owner.bills.index', 'bi-receipt', __('Tagihan'), 'owner.bills.*'],
+                            ['owner.payments.index', 'bi-wallet2', __('Pembayaran'), 'owner.payments.*'],
+                            ['owner.complaints.index', 'bi-chat-left-dots', __('Komplain'), 'owner.complaints.*'],
+                            $role === 'Owner' ? ['owner.reports.index', 'bi-graph-up', __('Laporan'), 'owner.reports.*'] : null,
+                            $role === 'Owner' ? ['owner.logs.index', 'bi-clock-history', 'Activity Log', 'owner.logs.*'] : null,
+                        ])
+                        : [
+                            ['tenant.dashboard', 'bi-grid-1x2', 'Dashboard', 'tenant.dashboard'],
+                            ['tenant.bills.index', 'bi-receipt', __('Tagihan & Pembayaran'), 'tenant.bills.*'],
+                            ['tenant.complaints.index', 'bi-chat-left-dots', __('Komplain'), 'tenant.complaints.*'],
+                            ['tenant.profile', 'bi-person', __('Profil'), 'tenant.profile*'],
+                        ];
+                @endphp
+
+                @foreach ($items as [$route, $icon, $label, $pattern])
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}"
-                           href="{{ route('owner.dashboard') }}"
-                           @if (request()->routeIs('owner.dashboard')) aria-current="page" @endif>
-                            <i class="bi bi-grid-1x2 me-2" aria-hidden="true"></i>Dashboard
+                        <a class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}" href="{{ route($route) }}"
+                           @if (request()->routeIs($pattern)) aria-current="page" @endif>
+                            <i class="bi {{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
                         </a>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-door-open me-2" aria-hidden="true"></i>{{ __('Kamar') }}</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people me-2" aria-hidden="true"></i>{{ __('Penghuni') }}</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-key me-2" aria-hidden="true"></i>{{ __('Sewa') }}</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-receipt me-2" aria-hidden="true"></i>{{ __('Tagihan') }}</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-wallet2 me-2" aria-hidden="true"></i>{{ __('Pembayaran') }}</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-chat-left-dots me-2" aria-hidden="true"></i>{{ __('Komplain') }}</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-graph-up me-2" aria-hidden="true"></i>{{ __('Laporan') }}</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Activity Log</a></li>
-                @else
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-grid-1x2 me-2" aria-hidden="true"></i>Dashboard</a></li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('tenant.bills.index') ? 'active' : '' }}"
-                           href="{{ route('tenant.bills.index') }}"
-                           @if (request()->routeIs('tenant.bills.index')) aria-current="page" @endif>
-                            <i class="bi bi-receipt me-2" aria-hidden="true"></i>{{ __('Tagihan & Pembayaran') }}
-                        </a>
-                    </li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-chat-left-dots me-2" aria-hidden="true"></i>{{ __('Komplain') }}</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-person me-2" aria-hidden="true"></i>{{ __('Profil') }}</a></li>
-                @endif
+                @endforeach
 
             </ul>
         </nav>

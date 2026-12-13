@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +78,16 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Rekening pemilik yang ditampilkan di halaman tagihan tenant.
+    'bank' => [
+        'name' => env('BANK_NAME', 'BCA'),
+        'account' => env('BANK_ACCOUNT', '0000 0000 00'),
+        'holder' => env('BANK_HOLDER'),
+    ],
+
+    'show_demo_accounts' => (bool) env('SHOW_DEMO_ACCOUNTS', false),
+
+    'locale' => env('APP_LOCALE', 'id'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

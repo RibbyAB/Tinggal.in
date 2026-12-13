@@ -1,3 +1,13 @@
+---
+title: Tinggal.in
+emoji: 🏠
+colorFrom: green
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Tinggal-in – Kost Management System
 
 Tinggal-in adalah aplikasi berbasis web untuk membantu pengelolaan kos secara lebih terstruktur. Aplikasi ini menyediakan fitur untuk mengelola kamar, penghuni, pembayaran, laporan keuangan, serta kebutuhan operasional kos.
@@ -194,3 +204,37 @@ Akun berikut digunakan untuk kebutuhan demonstrasi aplikasi.
 ## Project Purpose
 
 Tinggal-in dikembangkan sebagai proyek pembelajaran Web Programming dengan menerapkan konsep pengembangan aplikasi web menggunakan Laravel, pengelolaan database, serta implementasi fitur berdasarkan kebutuhan masing-masing pengguna.
+
+## Menjalankan lokal
+
+```bash
+cd tinggalin
+composer install
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed      # data demo: owner@ / admin@ / tenant@tinggal.in, password: password123
+php artisan serve
+```
+
+## Deploy gratis: TiDB Cloud + Hugging Face Spaces
+
+Bukti pembayaran disimpan di database (diperkecil menjadi JPEG) dan hanya dapat dibuka setelah login,
+jadi aplikasi tidak butuh disk permanen.
+
+1. **Database** — di tidbcloud.com buat cluster *Serverless* → **Connect** → catat host, port (4000), user (`xxxx.root`), password. Jalankan `CREATE DATABASE tinggalin;` di SQL Editor.
+2. **Space** — di huggingface.co → *New Space* → SDK **Docker** (Blank), visibility sesuai kebutuhan.
+3. **Push kode** ke Space (repo ini sudah berisi `Dockerfile` dan front matter di atas):
+   ```bash
+   git remote add space https://huggingface.co/spaces/USERNAME/NAMA-SPACE
+   git push space main
+   ```
+   (git akan meminta username dan *access token* HF dengan izin write.)
+4. **Settings → Variables and secrets** — isi sesuai `tinggalin/.env.production.example`. Minimal:
+   - Secrets: `APP_KEY`, `DB_PASSWORD`, `OWNER_PASSWORD`
+   - Variables: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://USERNAME-NAMA-SPACE.hf.space`, `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=4000`, `DB_DATABASE=tinggalin`, `DB_USERNAME`, `SESSION_SECURE_COOKIE=true`, `SESSION_SAME_SITE=none`, `OWNER_EMAIL`
+   - Opsional: `SEED_DEMO=true` untuk mengisi data demo sekali saja.
+5. Space akan build dan start; migrasi tabel berjalan otomatis. Buka `https://USERNAME-NAMA-SPACE.hf.space` (alamat langsung, bukan halaman huggingface.co) lalu login.
+6. Setelah bisa login, **hapus `OWNER_PASSWORD`** dari Secrets.
+
+Catatan: Space gratis dapat tidur saat lama tidak diakses dan akan bangun lagi saat ada kunjungan.
+

@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\User;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Hash;
+
+class CreateOwner extends Command
+{
+    protected $signature = 'tinggal:create-owner
+        {email : Email login owner}
+        {--name=Owner : Nama owner}
+        {--phone= : Nomor telepon}
+        {--password= : Password (kosongkan agar diminta secara interaktif)}';
+
+    protected $description = 'Buat atau reset akun Owner pertama untuk deployment produksi (tanpa data demo)';
+
+    public function handle(): int
+    {
+        $email = (string) $this->argument('email');
+        $password = $this->option('password') ?: $this->secret('Password (minimal 10 karakter)');
+
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->error('Format email tidak valid.');
+
+            return self::FAILURE;
+        }
+
+        if (! is_string($password) || strlen($password) < 10) {
+            $this->error('Password minimal 10 karakter.');
+
+            return self::FAILURE;
+        }
+
+        $user = User::updateOrCreate(
+            ['email' => $email],
+            [
+                'name' => $this->option('name'),
+                'phone' => $this->option('phone'),
+                'password' => Hash::make($password),
+                'role' => 'OWNER',
+                'is_active' => true,
+            ],
+        );
+
+        $this->info("Akun Owner siap: {$user->email}");
+
+        return self::SUCCESS;
+    }
+}

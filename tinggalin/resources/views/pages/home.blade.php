@@ -47,17 +47,17 @@
                 <ul class="row g-0 row-gap-3 list-unstyled text-center mb-0 py-4">
 
                     <li class="col-6 col-md-3 stats-item">
-                        <strong class="stats-number">18</strong>
+                        <strong class="stats-number">{{ $rooms->count() }}</strong>
                         <span class="stats-label">{{ __('Kamar') }}</span>
                     </li>
 
                     <li class="col-6 col-md-3 stats-item">
-                        <strong class="stats-number">3</strong>
+                        <strong class="stats-number">{{ $typeCount }}</strong>
                         <span class="stats-label">{{ __('Tipe kamar') }}</span>
                     </li>
 
                     <li class="col-6 col-md-3 stats-item">
-                        <strong class="stats-number">Rp 1,2 jt</strong>
+                        <strong class="stats-number">{{ \App\Support\Money::compact($minPrice) }}</strong>
                         <span class="stats-label">{{ __('Mulai dari, per bulan') }}</span>
                     </li>
 
@@ -91,163 +91,11 @@
 
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
 
-                {{-- Kamar 204 --}}
-                <div class="col" data-type="deluxe">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-deluxe-1.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 204]) }}">
-                        <div class="card-body d-flex flex-column">
-                            <p class="mb-2">
-                                <span class="badge rounded-pill text-bg-light border">Deluxe</span>
-                                <span class="badge rounded-pill badge-available">{{ __('Tersedia') }}</span>
-                            </p>
-                            <h3 class="room-card-title">{{ __('Kamar :number', ['number' => 204]) }}</h3>
-                            <p class="small text-secondary mb-2">{{ __('Lantai :floor · :people orang', ['floor' => 2, 'people' => 2]) }}</p>
-                            <ul class="list-inline room-icons mb-3">
-                                <li class="list-inline-item"><i class="bi bi-snow" aria-hidden="true"></i><span class="visually-hidden">AC</span></li>
-                                <li class="list-inline-item"><i class="bi bi-wifi" aria-hidden="true"></i><span class="visually-hidden">WiFi</span></li>
-                                <li class="list-inline-item"><i class="bi bi-droplet" aria-hidden="true"></i><span class="visually-hidden">{{ __('Kamar mandi dalam') }}</span></li>
-                            </ul>
-                            <div class="d-flex justify-content-between align-items-center mt-auto">
-                                <p class="room-price mb-0">Rp 1.800.000 <span>/{{ __('bulan') }}</span></p>
-                                <a href="{{ route('rooms.show', 204) }}" class="btn btn-sm btn-outline-primary">
-                                    {{ __('Lihat Detail') }}<span class="visually-hidden"> {{ __('Kamar :number', ['number' => 204]) }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                {{-- Kamar 205 --}}
-                <div class="col" data-type="vip">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-vip-1.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 205]) }}">
-                        <div class="card-body d-flex flex-column">
-                            <p class="mb-2">
-                                <span class="badge rounded-pill text-bg-light border">VIP</span>
-                                <span class="badge rounded-pill badge-available">{{ __('Tersedia') }}</span>
-                            </p>
-                            <h3 class="room-card-title">{{ __('Kamar :number', ['number' => 205]) }}</h3>
-                            <p class="small text-secondary mb-2">{{ __('Lantai :floor · :people orang', ['floor' => 2, 'people' => 1]) }}</p>
-                            <ul class="list-inline room-icons mb-3">
-                                <li class="list-inline-item"><i class="bi bi-snow" aria-hidden="true"></i><span class="visually-hidden">AC</span></li>
-                                <li class="list-inline-item"><i class="bi bi-wifi" aria-hidden="true"></i><span class="visually-hidden">WiFi</span></li>
-                                <li class="list-inline-item"><i class="bi bi-droplet" aria-hidden="true"></i><span class="visually-hidden">{{ __('Kamar mandi dalam') }}</span></li>
-                                <li class="list-inline-item"><i class="bi bi-tv" aria-hidden="true"></i><span class="visually-hidden">TV</span></li>
-                            </ul>
-                            <div class="d-flex justify-content-between align-items-center mt-auto">
-                                <p class="room-price mb-0">Rp 2.500.000 <span>/{{ __('bulan') }}</span></p>
-                                <a href="{{ route('rooms.show', 205) }}" class="btn btn-sm btn-outline-primary">
-                                    {{ __('Lihat Detail') }}<span class="visually-hidden"> {{ __('Kamar :number', ['number' => 205]) }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                {{-- Kamar 206 --}}
-                <div class="col" data-type="standard">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-standard-1.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 206]) }}">
-                        <div class="card-body d-flex flex-column">
-                            <p class="mb-2">
-                                <span class="badge rounded-pill text-bg-light border">Standard</span>
-                                <span class="badge rounded-pill badge-available">{{ __('Tersedia') }}</span>
-                            </p>
-                            <h3 class="room-card-title">{{ __('Kamar :number', ['number' => 206]) }}</h3>
-                            <p class="small text-secondary mb-2">{{ __('Lantai :floor · :people orang', ['floor' => 2, 'people' => 2]) }}</p>
-                            <ul class="list-inline room-icons mb-3">
-                                <li class="list-inline-item"><i class="bi bi-fan" aria-hidden="true"></i><span class="visually-hidden">{{ __('Kipas angin') }}</span></li>
-                                <li class="list-inline-item"><i class="bi bi-wifi" aria-hidden="true"></i><span class="visually-hidden">WiFi</span></li>
-                                <li class="list-inline-item"><i class="bi bi-archive" aria-hidden="true"></i><span class="visually-hidden">{{ __('Lemari pakaian') }}</span></li>
-                            </ul>
-                            <div class="d-flex justify-content-between align-items-center mt-auto">
-                                <p class="room-price mb-0">Rp 1.200.000 <span>/{{ __('bulan') }}</span></p>
-                                <a href="{{ route('rooms.show', 206) }}" class="btn btn-sm btn-outline-primary">
-                                    {{ __('Lihat Detail') }}<span class="visually-hidden"> {{ __('Kamar :number', ['number' => 206]) }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                {{-- Kamar 301 --}}
-                <div class="col" data-type="deluxe">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-deluxe-2.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 301]) }}">
-                        <div class="card-body d-flex flex-column">
-                            <p class="mb-2">
-                                <span class="badge rounded-pill text-bg-light border">Deluxe</span>
-                                <span class="badge rounded-pill badge-available">{{ __('Tersedia') }}</span>
-                            </p>
-                            <h3 class="room-card-title">{{ __('Kamar :number', ['number' => 301]) }}</h3>
-                            <p class="small text-secondary mb-2">{{ __('Lantai :floor · :people orang', ['floor' => 3, 'people' => 2]) }}</p>
-                            <ul class="list-inline room-icons mb-3">
-                                <li class="list-inline-item"><i class="bi bi-snow" aria-hidden="true"></i><span class="visually-hidden">AC</span></li>
-                                <li class="list-inline-item"><i class="bi bi-wifi" aria-hidden="true"></i><span class="visually-hidden">WiFi</span></li>
-                                <li class="list-inline-item"><i class="bi bi-droplet" aria-hidden="true"></i><span class="visually-hidden">{{ __('Kamar mandi dalam') }}</span></li>
-                            </ul>
-                            <div class="d-flex justify-content-between align-items-center mt-auto">
-                                <p class="room-price mb-0">Rp 1.800.000 <span>/{{ __('bulan') }}</span></p>
-                                <a href="{{ route('rooms.show', 301) }}" class="btn btn-sm btn-outline-primary">
-                                    {{ __('Lihat Detail') }}<span class="visually-hidden"> {{ __('Kamar :number', ['number' => 301]) }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                {{-- Kamar 302 --}}
-                <div class="col" data-type="vip">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-vip-2.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 302]) }}">
-                        <div class="card-body d-flex flex-column">
-                            <p class="mb-2">
-                                <span class="badge rounded-pill text-bg-light border">VIP</span>
-                                <span class="badge rounded-pill badge-available">{{ __('Tersedia') }}</span>
-                            </p>
-                            <h3 class="room-card-title">{{ __('Kamar :number', ['number' => 302]) }}</h3>
-                            <p class="small text-secondary mb-2">{{ __('Lantai :floor · :people orang', ['floor' => 3, 'people' => 1]) }}</p>
-                            <ul class="list-inline room-icons mb-3">
-                                <li class="list-inline-item"><i class="bi bi-snow" aria-hidden="true"></i><span class="visually-hidden">AC</span></li>
-                                <li class="list-inline-item"><i class="bi bi-wifi" aria-hidden="true"></i><span class="visually-hidden">WiFi</span></li>
-                                <li class="list-inline-item"><i class="bi bi-droplet" aria-hidden="true"></i><span class="visually-hidden">{{ __('Kamar mandi dalam') }}</span></li>
-                                <li class="list-inline-item"><i class="bi bi-tv" aria-hidden="true"></i><span class="visually-hidden">TV</span></li>
-                            </ul>
-                            <div class="d-flex justify-content-between align-items-center mt-auto">
-                                <p class="room-price mb-0">Rp 2.500.000 <span>/{{ __('bulan') }}</span></p>
-                                <a href="{{ route('rooms.show', 302) }}" class="btn btn-sm btn-outline-primary">
-                                    {{ __('Lihat Detail') }}<span class="visually-hidden"> {{ __('Kamar :number', ['number' => 302]) }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-
-                {{-- Kamar 303 --}}
-                <div class="col" data-type="standard">
-                    <article class="card room-card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ asset('images/rooms/kamar-standard-2.png') }}" class="card-img-top" alt="{{ __('Foto Kamar :number', ['number' => 303]) }}">
-                        <div class="card-body d-flex flex-column">
-                            <p class="mb-2">
-                                <span class="badge rounded-pill text-bg-light border">Standard</span>
-                                <span class="badge rounded-pill badge-available">{{ __('Tersedia') }}</span>
-                            </p>
-                            <h3 class="room-card-title">{{ __('Kamar :number', ['number' => 303]) }}</h3>
-                            <p class="small text-secondary mb-2">{{ __('Lantai :floor · :people orang', ['floor' => 3, 'people' => 2]) }}</p>
-                            <ul class="list-inline room-icons mb-3">
-                                <li class="list-inline-item"><i class="bi bi-fan" aria-hidden="true"></i><span class="visually-hidden">{{ __('Kipas angin') }}</span></li>
-                                <li class="list-inline-item"><i class="bi bi-wifi" aria-hidden="true"></i><span class="visually-hidden">WiFi</span></li>
-                                <li class="list-inline-item"><i class="bi bi-archive" aria-hidden="true"></i><span class="visually-hidden">{{ __('Lemari pakaian') }}</span></li>
-                            </ul>
-                            <div class="d-flex justify-content-between align-items-center mt-auto">
-                                <p class="room-price mb-0">Rp 1.200.000 <span>/{{ __('bulan') }}</span></p>
-                                <a href="{{ route('rooms.show', 303) }}" class="btn btn-sm btn-outline-primary">
-                                    {{ __('Lihat Detail') }}<span class="visually-hidden"> {{ __('Kamar :number', ['number' => 303]) }}</span>
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                </div>
+                @forelse ($rooms as $room)
+                    @include('partials.room-card', ['room' => $room])
+                @empty
+                    <p class="text-center text-secondary">{{ __('Belum ada kamar.') }}</p>
+                @endforelse
 
             </div>
         </div>

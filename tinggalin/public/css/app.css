@@ -226,6 +226,14 @@ body {
     max-width: 980px;
 }
 
+/* Di layar desktop yang cukup tinggi, halaman login diam (tidak bisa di-scroll). */
+@media (min-width: 992px) and (min-height: 700px) {
+    .login-page {
+        height: 100vh;
+        overflow: hidden;
+    }
+}
+
 .login-back {
     color: var(--bs-secondary-color);
     text-decoration: none;
@@ -258,7 +266,7 @@ body {
     background-size: cover;
     background-position: center;
     color: var(--tinggal-bg);
-    min-height: 34rem;
+    min-height: 30rem;
 }
 
 .login-panel-title {
@@ -288,6 +296,12 @@ body {
         width: 260px;
         flex-shrink: 0;
         background-color: var(--tinggal-dark) !important;
+        /* Sidebar tetap di tempat saat konten di-scroll */
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        overflow-y: auto;
     }
 }
 
@@ -693,4 +707,68 @@ section[id] {
 .bank-info dd {
     font-weight: 700;
     margin-bottom: 0.75rem;
+}
+
+/* ===== Halaman dashboard tambahan ===== */
+.stat-icon-danger {
+    background-color: #fde2e2;
+    color: #b42318;
+}
+
+.filter-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    background: #fff;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.9rem;
+}
+
+.filter-tabs .nav-link {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--tinggal-dark);
+}
+
+.filter-tabs .nav-link.active {
+    background-color: var(--tinggal-primary);
+    color: #fff;
+}
+
+.room-thumb {
+    width: 52px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+.table > :not(caption) > * > * {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+}
+
+.table thead th {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+}
+
+.log-row + .log-row {
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.type-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: #e9eeea;
+    overflow: hidden;
+}
+
+.type-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--tinggal-primary);
 }
