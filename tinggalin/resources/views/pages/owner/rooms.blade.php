@@ -34,8 +34,17 @@
     </div>
 
     <section class="card border-0 shadow-sm rounded-4" aria-labelledby="rooms-title">
-        <div class="d-flex justify-content-between align-items-center p-3">
-            <h2 id="rooms-title" class="h6 fw-bold mb-0">{{ __('Daftar Unit Kamar') }}</h2>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h2 id="rooms-title" class="h6 fw-bold mb-0">{{ __('Daftar Unit Kamar') }}</h2>
+                @if (request()->filled('search'))
+                    <a href="{{ route('owner.rooms.index', array_filter(['status' => $status])) }}"
+                       class="badge rounded-pill text-bg-light border text-decoration-none fw-normal"
+                       title="{{ __('Reset pencarian') }}">
+                        {{ __('Pencarian') }}: "{{ request('search') }}" <i class="bi bi-x-lg ms-1" aria-hidden="true"></i>
+                    </a>
+                @endif
+            </div>
             <span class="small text-secondary">{{ __('Menampilkan :shown dari :total kamar', ['shown' => $rooms->count(), 'total' => $rooms->total()]) }}</span>
         </div>
         <div class="table-responsive">

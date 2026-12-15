@@ -94,15 +94,9 @@
                     @if (old('_modal') === 'checkin' && $errors->any())
                         <div class="alert alert-danger py-2 small" role="alert"><ul class="mb-0 ps-3">@foreach ($errors->all() as $m)<li>{{ $m }}</li>@endforeach</ul></div>
                     @endif
-                    @if ($freeTenants->isEmpty())
-                        <p class="small text-secondary">{{ __('Semua penghuni terdaftar sudah punya sewa aktif. Tambahkan penghuni baru lebih dulu di menu Penghuni.') }}</p>
-                    @endif
                     <div class="mb-3">
                         <label class="form-label" for="ci-tenant">{{ __('Penghuni') }}</label>
-                        <select id="ci-tenant" name="tenant_id" class="form-select" required>
-                            <option value="">{{ __('Pilih penghuni') }}</option>
-                            @foreach ($freeTenants as $t)<option value="{{ $t->id }}" @selected(old('tenant_id') == $t->id)>{{ $t->user->name }} ({{ $t->user->email }})</option>@endforeach
-                        </select>
+                        <input id="ci-tenant" type="text" name="tenant_name" class="form-control" value="{{ old('tenant_name') }}" placeholder="{{ __('Nama Penghuni') }}" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="ci-room">{{ __('Kamar') }}</label>
@@ -131,8 +125,8 @@
     @push('scripts')
         <script>
             document.getElementById('checkin').addEventListener('show.bs.modal', function (e) {
-                var id = e.relatedTarget && e.relatedTarget.dataset.room;
-                if (id) { document.getElementById('ci-room').value = id; }
+                if (!e.relatedTarget) { return; }
+                document.getElementById('ci-room').value = e.relatedTarget.dataset.room || '';
             });
         </script>
     @endpush

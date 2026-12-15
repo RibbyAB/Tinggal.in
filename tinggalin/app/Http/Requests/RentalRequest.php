@@ -11,10 +11,17 @@ class RentalRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('tenant_name')) {
+            $this->merge(['tenant_name' => trim((string) $this->input('tenant_name'))]);
+        }
+    }
+
     public function rules(): array
     {
         return [
-            'tenant_id' => ['required', 'integer', 'exists:tenants,id'],
+            'tenant_name' => ['required', 'string', 'max:255'],
             'room_id' => ['required', 'integer', 'exists:rooms,id'],
             'start_date' => ['required', 'date'],
             'notes' => ['nullable', 'string'],

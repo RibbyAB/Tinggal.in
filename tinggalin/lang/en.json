@@ -312,6 +312,7 @@
     "Menyetujui pembayaran": "Approved a payment",
     "Mulai Sewa": "Rent Start",
     "Nama Lengkap": "Full Name",
+    "Nama Penghuni": "Tenant Name",
     "No. HP": "Phone",
     "No. HP / WhatsApp": "Phone / WhatsApp",
     "Nomor KTP": "ID Card Number",
@@ -396,5 +397,7 @@
     "Tidak ada sewa aktif untuk ditagih pada periode :period.": "There are no active rentals to bill for :period.",
     "Semua :count sewa aktif sudah memiliki tagihan periode :period. Tidak ada yang perlu dibuat.": "All :count active rentals already have a bill for :period. Nothing to generate.",
     ":count tagihan periode :period berhasil dibuat.": ":count bills for :period were created.",
-    "Buat tagihan periode :period untuk semua sewa aktif": "Generate :period bills for all active rentals"
+    "Buat tagihan periode :period untuk semua sewa aktif": "Generate :period bills for all active rentals",
+    "Pencarian": "Search",
+    "Reset pencarian": "Reset search"
 }

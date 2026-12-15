@@ -19,11 +19,41 @@ class RoomService
     {
         $query = Room::query();
 
-        if (! empty($filters['search'])) {
-            $query->where('room_number', 'like', '%'.$filters['search'].'%');
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            // Input di header sering diawali kata "Kamar" / "Room" (mis. "Kamar 203"),
+            // sedangkan kolom room_number hanya menyimpan nomornya ("203").
+            $normalized = trim((string) preg_replace('/^(?:kamar|room)\s+/i', '', $search));
+            $term = $normalized !== '' ? $normalized : $search;
+            $floorMatch = preg_match('/^(?:lantai|floor)\s*(\d+)$/i', $search, $m) ? (int) $m[1] : null;
+            $statusMatch = match (mb_strtolower($search)) {
+                'tersedia', 'available' => 'AVAILABLE',
+                'terisi', 'terisi penuh', 'occupied' => 'OCCUPIED',
+                'maintenance', 'perawatan' => 'MAINTENANCE',
+                default => null,
+            };
+
+            $query->where(function ($q) use ($search, $term, $floorMatch, $statusMatch) {
+                $q->where('room_number', 'like', '%'.$term.'%')
+                    ->orWhere('type', 'like', '%'.$term.'%')
+                    ->orWhere('facilities', 'like', '%'.$search.'%')
+                    ->orWhereHas('rentals', function ($rq) use ($search) {
+                        $rq->where('status', 'ACTIVE')
+                            ->whereHas('tenant.user', fn ($uq) => $uq->where('name', 'like', '%'.$search.'%'));
+                    });
+
+                if ($floorMatch !== null) {
+                    $q->orWhere('floor', $floorMatch);
+                }
+                if ($statusMatch !== null) {
+                    $q->orWhere('status', $statusMatch);
+                }
+            });
         }
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
+
+        $status = strtoupper(trim((string) ($filters['status'] ?? '')));
+        if (in_array($status, ['AVAILABLE', 'OCCUPIED', 'MAINTENANCE'], true)) {
+            $query->where('status', $status);
         }
         if (! empty($filters['type'])) {
             $query->where('type', $filters['type']);

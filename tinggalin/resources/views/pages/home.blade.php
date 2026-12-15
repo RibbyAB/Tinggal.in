@@ -28,9 +28,6 @@
                         <a href="#kamar" class="btn btn-light btn-lg fw-semibold">
                             {{ __('Lihat Kamar Tersedia') }}
                         </a>
-                        <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg">
-                            {{ __('Masuk') }}
-                        </a>
                     </div>
 
                 </div>

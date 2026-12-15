@@ -22,9 +22,13 @@
 
                 <section class="col-lg-6 p-4 p-xl-5" aria-labelledby="login-title">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <a href="{{ route('home') }}" class="login-back small">
-                            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                            {{ __('Kembali ke beranda') }}
+                        <a href="{{ route('home') }}" class="login-back d-inline-flex align-items-center gap-2 small fw-medium">
+                            <svg class="login-back-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m12 19-7-7 7-7"/>
+                                <path d="M19 12H5"/>
+                            </svg>
+                            <span>{{ __('Kembali ke beranda') }}</span>
                         </a>
                         <p class="small mb-0" aria-label="{{ __('Bahasa') }}">
                             <a href="{{ route('lang.switch', 'id') }}" hreflang="id">ID</a> |
@@ -74,18 +78,6 @@
 
                         <button type="submit" class="btn btn-primary btn-lg w-100">{{ __('Masuk') }}</button>
                     </form>
-
-                    @if (config('app.show_demo_accounts'))
-                        <aside class="login-demo rounded-3 p-3 mt-3 small" aria-labelledby="demo-accounts">
-                            <h2 id="demo-accounts" class="h6 fw-bold mb-2">{{ __('Akun demo') }}</h2>
-                            <ul class="list-unstyled mb-1">
-                                <li>Owner: <code>owner@tinggal.in</code></li>
-                                <li>Admin: <code>admin@tinggal.in</code></li>
-                                <li>Tenant: <code>tenant@tinggal.in</code></li>
-                            </ul>
-                            <p class="mb-0 text-secondary">Password: <code>password123</code></p>
-                        </aside>
-                    @endif
 
                 </section>
                 <div class="col-lg-6 d-none d-lg-flex align-items-end login-panel p-5">

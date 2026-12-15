@@ -32,7 +32,7 @@
         <div class="row g-3">
 
             <div class="col-sm-6 col-xl-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+                <a href="{{ route('owner.rooms.index') }}" class="card stat-card-clickable text-decoration-none h-100 border-0 shadow-sm rounded-4 p-3">
                     <div class="d-flex justify-content-between align-items-start">
                         <dl class="mb-0">
                             <dt class="stat-label">{{ __('Total Kamar') }}</dt>
@@ -45,11 +45,11 @@
                         <div class="progress-bar" style="width: {{ $overview['occupancyRate'] }}%;"></div>
                     </div>
                     <p class="stat-text">{{ __(':count terisi penuh · :percent% okupansi', ['count' => $overview['occupied'], 'percent' => round($overview['occupancyRate'])]) }}</p>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="card stat-card-primary h-100 border-0 shadow-sm rounded-4 p-3">
+                <a href="{{ auth()->user()->isOwner() ? route('owner.reports.index') : route('owner.payments.index', ['status' => 'APPROVED']) }}" class="card stat-card-primary stat-card-clickable text-decoration-none h-100 border-0 shadow-sm rounded-4 p-3">
                     <div class="d-flex justify-content-between align-items-start">
                         <dl class="mb-0">
                             <dt class="stat-label">{{ __('Pendapatan Bulan Ini') }}</dt>
@@ -58,11 +58,11 @@
                         <span class="stat-icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
                     </div>
                     <p class="stat-text">{{ __('Dari pembayaran yang sudah disetujui') }}</p>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+                <a href="{{ route('owner.tenants.index') }}" class="card stat-card-clickable text-decoration-none h-100 border-0 shadow-sm rounded-4 p-3">
                     <div class="d-flex justify-content-between align-items-start">
                         <dl class="mb-0">
                             <dt class="stat-label">{{ __('Penghuni Aktif') }}</dt>
@@ -71,11 +71,11 @@
                         <span class="stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
                     </div>
                     <p class="stat-text">{{ __('Tersebar di :count kamar', ['count' => $overview['occupied']]) }}</p>
-                </div>
+                </a>
             </div>
 
             <div class="col-sm-6 col-xl-3">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+                <a href="{{ route('owner.payments.index') }}" class="card stat-card-clickable text-decoration-none h-100 border-0 shadow-sm rounded-4 p-3">
                     <div class="d-flex justify-content-between align-items-start">
                         <dl class="mb-0">
                             <dt class="stat-label">{{ __('Menunggu Verifikasi') }}</dt>
@@ -84,7 +84,7 @@
                         <span class="stat-icon stat-icon-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
                     </div>
                     <p class="stat-text">{{ __('Pembayaran perlu dicek') }}</p>
-                </div>
+                </a>
             </div>
 
         </div>
@@ -95,6 +95,32 @@
 
         <section class="col-xl-8" aria-labelledby="revenue-title">
             <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+                @php
+                    $rawMax = (float) $revenue->max('revenue');
+                    if ($rawMax <= 0) {
+                        $yStep = 5_000_000;
+                        $yTicksCount = 3;
+                    } else {
+                        $yTicksCount = 3;
+                        $roughStep = $rawMax / $yTicksCount;
+                        $magnitude = 10 ** floor(log10($roughStep));
+                        $fraction = $roughStep / $magnitude;
+                        $niceFraction = match (true) {
+                            $fraction <= 1 => 1,
+                            $fraction <= 2 => 2,
+                            $fraction <= 2.5 => 2.5,
+                            $fraction <= 5 => 5,
+                            default => 10,
+                        };
+                        $yStep = $niceFraction * $magnitude;
+                        if ($rawMax > ($yStep * $yTicksCount) * 0.88) {
+                            $yTicksCount = 4;
+                        }
+                    }
+                    $yMax = $yStep * $yTicksCount;
+                    $yTicks = collect(range($yTicksCount, 0))
+                        ->map(fn ($i) => $i === 0 ? 'Rp 0' : \App\Support\Money::compact($i * $yStep));
+                @endphp
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
                         <h2 id="revenue-title" class="h6 fw-bold mb-0">{{ __('Pendapatan') }}</h2>
@@ -103,21 +129,49 @@
                     <p class="chart-total mb-0">{{ \App\Support\Money::compact($revenue->sum('revenue')) }}</p>
                 </div>
 
-                <ul class="bar-chart list-unstyled mb-0" aria-label="{{ __('Grafik pendapatan 6 bulan terakhir') }}">
-                    @foreach ($revenue as $row)
-                        @php $label = \App\Support\Money::compact($row['revenue']); @endphp
-                        <li class="bar-item">
-                            <div class="bar-track"><div class="bar" style="height: {{ max(3, round($row['revenue'] / $revenueMax * 100)) }}%;" title="{{ $label }}"></div></div>
-                            <span class="bar-label">{{ \Carbon\Carbon::createFromFormat('Y-m', $row['month'])->translatedFormat('M') }}</span>
-                            <span class="visually-hidden">{{ $label }}</span>
-                        </li>
-                    @endforeach
-                
+                <div class="bar-chart-grid" role="img" aria-label="{{ __('Grafik pendapatan 6 bulan terakhir') }}">
+                    <div class="bar-y-axis" aria-hidden="true">
+                        @foreach ($yTicks as $tickLabel)
+                            <span class="bar-y-tick">{{ $tickLabel }}</span>
+                        @endforeach
+                    </div>
+
+                    <div class="bar-plot-area">
+                        <div class="bar-gridlines" aria-hidden="true">
+                            @foreach ($yTicks as $tickLabel)
+                                <span class="bar-grid-line"></span>
+                            @endforeach
+                        </div>
+                        <ul class="bar-bars list-unstyled mb-0">
+                            @foreach ($revenue as $row)
+                                @php
+                                    $label = \App\Support\Money::compact($row['revenue']);
+                                    $fullLabel = \App\Support\Money::format($row['revenue']);
+                                    $monthFull = \Carbon\Carbon::createFromFormat('Y-m', $row['month'])->translatedFormat('F Y');
+                                    $pct = $row['revenue'] > 0 ? max(3, round($row['revenue'] / $yMax * 100, 2)) : 0;
+                                @endphp
+                                <li class="bar-col" title="{{ $monthFull }}: {{ $fullLabel }}">
+                                    <span class="bar-value">{{ $label }}</span>
+                                    <div class="bar" style="height: {{ $pct }}%;"></div>
+                                    <span class="visually-hidden">{{ $monthFull }}: {{ $fullLabel }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+
+                    <div aria-hidden="true"></div>
+
+                    <div class="bar-months">
+                        @foreach ($revenue as $row)
+                            <span class="bar-month">{{ \Carbon\Carbon::createFromFormat('Y-m', $row['month'])->translatedFormat('M') }}</span>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </section>
 
         <section class="col-xl-4" aria-labelledby="room-status-title">
-            <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+            <a href="{{ route('owner.rooms.index') }}" class="card stat-card-clickable text-decoration-none h-100 border-0 shadow-sm rounded-4 p-3">
                 <h2 id="room-status-title" class="h6 fw-bold mb-0">{{ __('Status Kamar') }}</h2>
                 <p class="small text-secondary">{{ __('Distribusi :count kamar', ['count' => $overview['total']]) }}</p>
 
@@ -143,7 +197,7 @@
                         <strong>{{ $overview['maintenance'] }}</strong>
                     </li>
                 </ul>
-            </div>
+            </a>
         </section>
 
     </div>
@@ -219,7 +273,7 @@
 
         {{-- Active complaints --}}
         <section class="col-xl-4" aria-labelledby="complaints-title">
-            <div class="card h-100 border-0 shadow-sm rounded-4 p-3">
+            <a href="{{ route('owner.complaints.index') }}" class="card stat-card-clickable text-decoration-none h-100 border-0 shadow-sm rounded-4 p-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <h2 id="complaints-title" class="h6 fw-bold mb-0">{{ __('Komplain Aktif') }}</h2>
                     <span class="badge rounded-pill bg-danger">{{ $complaints->count() }}</span>
@@ -247,8 +301,8 @@
                     @empty
                         <li class="list-group-item px-0 text-secondary">{{ __('Tidak ada komplain aktif.') }}</li>
                     @endforelse
-                
-            </div>
+                </ul>
+            </a>
         </section>
 
     </div>

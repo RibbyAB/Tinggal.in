@@ -33,23 +33,44 @@
         </a>
 
         <div class="dropdown">
-            <button class="btn d-flex align-items-center gap-2 dropdown-toggle" type="button"
+            <button class="btn profile-trigger d-flex align-items-center gap-2" type="button"
                     data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="avatar">{{ substr($userName, 0, 1) }}</span>
                 <span class="text-start d-none d-sm-block">
-                    <span class="d-block fw-semibold small">{{ $userName }}</span>
+                    <span class="d-block fw-semibold small text-body">{{ $userName }}</span>
                     <span class="d-block text-secondary small">{{ $role }}</span>
                 </span>
+                <svg class="profile-chevron ms-1" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                </svg>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                @if ($role === 'Tenant')
-                    <li><a class="dropdown-item" href="{{ route('tenant.profile') }}">{{ __('Profil') }}</a></li>
-                    <li><hr class="dropdown-divider"></li>
+            <ul class="dropdown-menu dropdown-menu-end profile-dropdown-menu">
+                @if ($role === 'Tenant' && ! request()->routeIs('tenant.profile') && ! request()->is('profil', 'tenant/profile'))
+                    <li>
+                        <a class="dropdown-item profile-dropdown-item" href="{{ route('tenant.profile') }}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span>{{ __('Profil') }}</span>
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
                 @endif
                 <li>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="dropdown-item">{{ __('Keluar') }}</button>
+                        <button type="submit" class="dropdown-item profile-logout-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                <polyline points="16 17 21 12 16 7"/>
+                                <line x1="21" x2="9" y1="12" y2="12"/>
+                            </svg>
+                            <span>{{ __('Keluar') }}</span>
+                        </button>
                     </form>
                 </li>
             </ul>

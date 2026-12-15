@@ -20,14 +20,15 @@ class RentalController extends Controller
     {
         $rentals = Rental::with('tenant.user', 'room')->where('status', 'ACTIVE')->orderByDesc('start_date')->get();
 
-        $freeRooms = Room::where('status', 'AVAILABLE')->orderBy('room_number')->get();
-        $freeTenants = Tenant::with('user')->whereDoesntHave('rentals', fn ($q) => $q->where('status', 'ACTIVE'))->get()
-            ->sortBy(fn ($t) => $t->user->name)->values();
+        $freeRooms = Room::where('status', 'AVAILABLE')
+            ->whereDoesntHave('rentals', fn ($q) => $q->where('status', 'ACTIVE'))
+            ->orderBy('room_number')
+            ->get();
 
         $checkedOutThisMonth = Rental::where('status', 'COMPLETED')
             ->whereYear('end_date', now()->year)->whereMonth('end_date', now()->month)->count();
 
-        return view('pages.owner.rentals', compact('rentals', 'freeRooms', 'freeTenants', 'checkedOutThisMonth'));
+        return view('pages.owner.rentals', compact('rentals', 'freeRooms', 'checkedOutThisMonth'));
     }
 
     public function store(RentalRequest $request): RedirectResponse

@@ -16,18 +16,18 @@
     </x-page-head>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-4"><x-stat variant="primary" :label="__('Kamar Aktif')" :value="$rental ? __('Kamar :number', ['number' => $rental->room->room_number]) : '—'" icon="bi-door-closed"
+        <div class="col-md-4"><x-stat variant="primary" :href="route('tenant.profile')" :label="__('Kamar Aktif')" :value="$rental ? __('Kamar :number', ['number' => $rental->room->room_number]) : '—'" icon="bi-door-closed"
             :sub="$rental ? Badge::roomType($rental->room->type).' · '.__('Harga terkunci :price/bulan', ['price' => Money::format($rental->monthly_price)]) : null" /></div>
         <div class="col-md-4">
             @if ($currentBill)
-                <x-stat :label="__('Tagihan :period', ['period' => Carbon::create($currentBill->bill_year, $currentBill->bill_month, 1)->translatedFormat('F Y')])"
+                <x-stat :href="route('tenant.bills.index')" :label="__('Tagihan :period', ['period' => Carbon::create($currentBill->bill_year, $currentBill->bill_month, 1)->translatedFormat('F Y')])"
                     :value="Money::format($currentBill->amount)" icon="bi-receipt" :variant="$currentBill->status === 'PAID' ? null : 'danger'"
                     :sub="$currentBill->status === 'PAID' ? __('Lunas') : __('Jatuh tempo :date', ['date' => $currentBill->due_date->translatedFormat('d M Y')])" />
             @else
-                <x-stat :label="__('Tagihan')" value="—" icon="bi-receipt" :sub="__('Belum ada tagihan')" />
+                <x-stat :href="route('tenant.bills.index')" :label="__('Tagihan')" value="—" icon="bi-receipt" :sub="__('Belum ada tagihan')" />
             @endif
         </div>
-        <div class="col-md-4"><x-stat variant="warning" :label="__('Komplain Aktif')" :value="$complaints->count()" icon="bi-chat-left-dots"
+        <div class="col-md-4"><x-stat variant="warning" :href="route('tenant.complaints.index')" :label="__('Komplain Aktif')" :value="$complaints->count()" icon="bi-chat-left-dots"
             :sub="$complaints->first() ? $complaints->first()->title.' · Status '.Badge::complaint($complaints->first()->status)[1] : __('Tidak ada komplain aktif.')" /></div>
     </div>
 

@@ -9,6 +9,8 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class RentalService
 {
@@ -35,19 +37,9 @@ class RentalService
 
     public function createRental(array $data, User $actingUser): Rental
     {
-        $tenantId = (int) $data['tenant_id'];
         $roomId = (int) $data['room_id'];
 
-        return DB::transaction(function () use ($tenantId, $roomId, $data, $actingUser) {
-            $tenant = Tenant::find($tenantId);
-            if (! $tenant) {
-                throw new AppException('Tenant not found.', 404);
-            }
-
-            if (Rental::where('tenant_id', $tenantId)->where('status', 'ACTIVE')->exists()) {
-                throw new AppException('This tenant already has an active rental.', 409);
-            }
-
+        return DB::transaction(function () use ($roomId, $data, $actingUser) {
             $room = Room::where('id', $roomId)->lockForUpdate()->first();
             if (! $room) {
                 throw new AppException('Room not found.', 404);
@@ -56,9 +48,16 @@ class RentalService
                 throw new AppException('Room is under maintenance and cannot be assigned.', 409);
             }
 
-            $activeOccupants = Rental::where('room_id', $roomId)->where('status', 'ACTIVE')->count();
-            if ($activeOccupants >= $room->capacity) {
+            $hasActiveRental = Rental::where('room_id', $roomId)->where('status', 'ACTIVE')->exists();
+            if ($room->status !== 'AVAILABLE' || $hasActiveRental) {
                 throw new AppException('Room capacity has been reached.', 409);
+            }
+
+            $tenant = $this->resolveTenant($data);
+            $tenantId = $tenant->id;
+
+            if (Rental::where('tenant_id', $tenantId)->where('status', 'ACTIVE')->exists()) {
+                throw new AppException('This tenant already has an active rental.', 409);
             }
 
             $rental = Rental::create([
@@ -70,10 +69,7 @@ class RentalService
                 'status' => 'ACTIVE',
             ]);
 
-            $occupantsAfter = $activeOccupants + 1;
-            if ($occupantsAfter >= $room->capacity) {
-                $room->update(['status' => 'OCCUPIED']);
-            }
+            $room->update(['status' => 'OCCUPIED']);
 
             $this->activityLog->log(
                 $actingUser->id,
@@ -87,10 +83,53 @@ class RentalService
         });
     }
 
+    private function resolveTenant(array $data): Tenant
+    {
+        if (! empty($data['tenant_id'])) {
+            $tenant = Tenant::find((int) $data['tenant_id']);
+            if (! $tenant) {
+                throw new AppException('Tenant not found.', 404);
+            }
+
+            return $tenant;
+        }
+
+        $name = trim((string) ($data['tenant_name'] ?? ''));
+        if ($name === '') {
+            throw new AppException('Tenant not found.', 422);
+        }
+
+        // Gunakan data penghuni yang sudah ada jika namanya cocok dan belum punya sewa aktif.
+        $existing = Tenant::whereDoesntHave('rentals', fn ($q) => $q->where('status', 'ACTIVE'))
+            ->whereHas('user', fn ($q) => $q->where('role', 'TENANT')->whereRaw('LOWER(name) = ?', [mb_strtolower($name)]))
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        $slug = Str::slug($name) ?: 'penghuni';
+        do {
+            $email = $slug.'.'.strtolower(Str::random(6)).'@tinggal.in';
+        } while (User::where('email', $email)->exists());
+
+        $user = User::create([
+            'name' => $name,
+            'email' => $email,
+            'password' => Hash::make(Str::random(16)),
+            'role' => 'TENANT',
+            'is_active' => true,
+        ]);
+
+        return Tenant::create([
+            'user_id' => $user->id,
+        ]);
+    }
+
     public function checkoutRental(int $rentalId, User $actingUser): Rental
     {
         return DB::transaction(function () use ($rentalId, $actingUser) {
-            $rental = Rental::with('room')->find($rentalId);
+            $rental = Rental::find($rentalId);
             if (! $rental) {
                 throw new AppException('Rental not found.', 404);
             }
@@ -100,9 +139,10 @@ class RentalService
 
             $rental->update(['status' => 'COMPLETED', 'end_date' => now()]);
 
+            $room = Room::where('id', $rental->room_id)->lockForUpdate()->first();
             $remainingActive = Rental::where('room_id', $rental->room_id)->where('status', 'ACTIVE')->count();
-            if ($remainingActive === 0 && $rental->room->status !== 'MAINTENANCE') {
-                $rental->room->update(['status' => 'AVAILABLE']);
+            if ($room && $remainingActive === 0 && $room->status !== 'MAINTENANCE') {
+                $room->update(['status' => 'AVAILABLE']);
             }
 
             $this->activityLog->log(
@@ -121,7 +161,10 @@ class RentalService
     {
         return [
             'tenants' => Tenant::with('user')->get(),
-            'rooms' => Room::where('status', 'AVAILABLE')->orderBy('room_number')->get(),
+            'rooms' => Room::where('status', 'AVAILABLE')
+                ->whereDoesntHave('rentals', fn ($q) => $q->where('status', 'ACTIVE'))
+                ->orderBy('room_number')
+                ->get(),
         ];
     }
 }
