@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 class CreateOwner extends Command
 {
     protected $signature = 'tinggal:create-owner
-        {email : Email login owner}
+        {email? : Email login owner (default: OWNER_EMAIL)}
         {--name=Owner : Nama owner}
         {--phone= : Nomor telepon}
         {--password= : Password (kosongkan agar diminta secara interaktif)}';
@@ -18,14 +18,15 @@ class CreateOwner extends Command
 
     public function handle(): int
     {
-        $email = (string) $this->argument('email');
-        $password = $this->option('password') ?: $this->secret('Password (minimal 10 karakter)');
+        $email = (string) ($this->argument('email') ?: config('app.owner_email'));
 
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->error('Format email tidak valid.');
+            $this->error('Format email tidak valid. Berikan email sebagai argumen atau atur OWNER_EMAIL.');
 
             return self::FAILURE;
         }
+
+        $password = $this->option('password') ?: $this->secret('Password (minimal 10 karakter)');
 
         if (! is_string($password) || strlen($password) < 10) {
             $this->error('Password minimal 10 karakter.');
