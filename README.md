@@ -1,249 +1,132 @@
----
-title: Tinggal.in
-emoji: 🏠
-colorFrom: green
-colorTo: green
-sdk: docker
-app_port: 7860
-pinned: false
----
+# Tinggal.in — Kost Management System
 
-# Tinggal-in – Kost Management System
+**Tinggal.in** adalah aplikasi web manajemen kos modern berbasis Laravel untuk mengelola katalog kamar publik, penghuni, kontrak sewa (check-in/check-out), tagihan bulanan, pembayaran beserta bukti transfer, komplain fasilitas, laporan keuangan, dan log aktivitas dalam satu platform terpadu.
 
-Tinggal-in adalah aplikasi berbasis web untuk membantu pengelolaan kos secara lebih terstruktur. Aplikasi ini menyediakan fitur untuk mengelola kamar, penghuni, pembayaran, laporan keuangan, serta kebutuhan operasional kos.
+- **Live Demo (Railway):** [https://tinggalin-production.up.railway.app/](https://tinggalin-production.up.railway.app/)
+- **Dokumentasi Teknis (ERD, Route, Validasi, Security):** [DOKUMENTASI.md](DOKUMENTASI.md)
+- **Panduan Penggunaan Lengkap (PDF + Screenshot):** [Dokumentasi-Penggunaan-Tinggal.in.pdf](Dokumentasi-Penggunaan-Tinggal.in.pdf)
+
+---
 
 ## Tech Stack
 
-- **Backend:** PHP, Laravel
-- **Frontend:** Laravel Blade, Bootstrap, JavaScript
-- **Database:** TiDB Cloud (MySQL Compatible)
-- **Charts:** Chart.js
-- **Icons:** Bootstrap Icons
-- **Font:** Plus Jakarta Sans
+- **Backend:** PHP `^8.4`, Laravel `^13.17` (MVC + Service Layer)
+- **Frontend:** Laravel Blade, `public/css/app.css` (tanpa build step Node/Vite untuk produksi)
+- **Database:** SQLite (lokal) / TiDB Cloud MySQL-compatible dengan TLS (produksi)
+- **Pemrosesan Gambar:** Ekstensi PHP `gd` (bukti bayar diperkecil otomatis ke JPEG base64 dan disimpan di tabel `payment_proofs`)
+- **Ikon & Font:** Bootstrap Icons, Plus Jakarta Sans
+- **Deployment:** Docker (`php:8.4-apache`, port `7860`) di **Railway**
 
-## User Roles
+## Peran Pengguna (User Roles)
 
-Tinggal-in memiliki tiga jenis pengguna dengan hak akses yang berbeda:
+1. **Owner (Pemilik)** — Akses penuh ke dashboard, kamar, penghuni, sewa, tagihan, pemantauan & **verifikasi pembayaran (`approve`/`reject`)**, penanganan komplain, **laporan pendapatan & ekspor CSV**, serta **Activity Log**.
+2. **Admin (Pengelola)** — Menjalankan operasional harian (kamar, penghuni, check-in/check-out, generate tagihan, memantau pembayaran tanpa approve/reject, dan mengelola komplain).
+3. **Tenant (Penghuni)** — Melihat info kamar & harga sewa terkunci, melihat tagihan & nomor rekening pemilik, mengunggah bukti pembayaran, mengirim & memantau komplain, serta memperbarui profil & password.
 
-### 1. Owner
+> Catatan: `OWNER` dan `ADMIN` berbagi prefix URL `/owner/*`, namun verifikasi pembayaran, laporan, ekspor CSV, dan log aktivitas dibatasi khusus untuk `OWNER`.
 
-Owner memiliki akses untuk mengelola dan memantau keseluruhan operasional kos, seperti:
+## Fitur Utama
 
-- Dashboard dan ringkasan informasi kos.
-- Pengelolaan kamar dan harga sewa.
-- Pengelolaan akun admin.
-- Pengelolaan data penghuni.
-- Pemantauan pembayaran.
-- Laporan keuangan.
+- **Katalog Kamar Publik:** Daftar kamar tersedia/terisi (`AVAILABLE`/`OCCUPIED`), filter tipe (`STANDARD`, `DELUXE`, `VIP`), fasilitas, dan halaman detail per nomor kamar.
+- **Manajemen Kamar:** CRUD kamar, harga sewa bulanan, fasilitas, dan status (`AVAILABLE`/`MAINTENANCE`; `OCCUPIED` diatur otomatis lewat check-in/check-out).
+- **Manajemen Penghuni & Sewa:** Data identitas (KTP, kontak darurat, alamat) serta proses check-in/check-out dengan **harga sewa terkunci** (`rentals.monthly_price`).
+- **Tagihan Bulanan Massal:** Generate tagihan serentak untuk seluruh sewa aktif (jatuh tempo tanggal 10) dengan proteksi anti-duplikasi.
+- **Pembayaran & Bukti Bayar Privat:** Unggah foto bukti (maks. 5 MB), dikompresi otomatis ke JPEG di database sehingga tidak memerlukan disk permanen. Akses gambar selalu melewati autentikasi.
+- **Komplain & Perbaikan:** Laporan keluhan dengan kategori, prioritas, dan transisi status satu arah (`OPEN` → `IN_PROGRESS` → `RESOLVED`/`CLOSED`).
+- **Laporan Keuangan & Ekspor CSV:** Ringkasan pendapatan terverifikasi (`3`/`6`/`12` bulan), kontribusi per tipe kamar, dan unduhan CSV.
+- **Activity Log & Multi-Bahasa:** Jejak audit khusus `OWNER` serta pengalihan bahasa **Indonesia / Inggris** (`/lang/{locale}`).
 
-### 2. Admin
-
-Admin bertanggung jawab terhadap kegiatan operasional sehari-hari, seperti:
-
-- Mengelola data kamar dan penghuni.
-- Mengelola proses check-in dan check-out.
-- Memantau dan memverifikasi pembayaran.
-- Mengelola keluhan penghuni.
-- Mengelola laporan maintenance.
-
-### 3. Tenant
-
-Tenant dapat menggunakan aplikasi untuk:
-
-- Melihat informasi kamar.
-- Melihat tagihan pembayaran.
-- Mengunggah bukti pembayaran.
-- Melihat status dan riwayat pembayaran.
-- Mengirim keluhan atau laporan maintenance.
-
-## Main Features
-
-- **Dashboard:** Menampilkan ringkasan informasi sesuai role pengguna.
-- **Room Management:** Mengelola informasi kamar dan harga sewa.
-- **Tenant Management:** Mengelola data penghuni kos.
-- **Payment Management:** Mengelola tagihan, pembayaran, dan verifikasi bukti pembayaran.
-- **Financial Reports:** Menampilkan laporan keuangan berdasarkan periode.
-- **Complaint & Maintenance:** Mengelola keluhan dan kebutuhan perbaikan fasilitas.
-- **User Authentication:** Mengatur proses login dan akses berdasarkan role.
-
-## Project Structure
-
-Proyek ini menggunakan konsep Model-View-Controller (MVC) dari Laravel.
+## Struktur Repositori
 
 ```text
-app/
-├── Http/
-│   ├── Controllers/
-│   └── Middleware/
-├── Models/
-
-database/
-├── migrations/
-└── seeders/
-
-resources/
-└── views/
-    ├── layouts/
-    ├── owner/
-    ├── admin/
-    └── tenant/
-
-routes/
-└── web.php
+Tinggal.in/
+├── Dockerfile                              # Build multi-stage Composer + PHP 8.4 Apache
+├── docker/
+│   ├── entrypoint.sh                       # Migrasi otomatis, provisioning owner, caching
+│   └── php.ini                             # Konfigurasi PHP produksi (upload 8M, opcache)
+├── .dockerignore
+├── .gitignore
+├── README.md
+├── DOKUMENTASI.md                          # Dokumentasi teknis lengkap (ERD, route, keamanan)
+├── Dokumentasi-Penggunaan-Tinggal.in.pdf   # Panduan penggunaan lengkap + screenshot
+├── design/                                 # Mockup UI & sitemap per role
+└── tinggalin/                              # Aplikasi Laravel 13 utama (produksi)
+    ├── app/                                # Console Commands, Controllers, Middleware, Requests, Models, Services, Support
+    ├── bootstrap/
+    ├── config/
+    ├── database/                           # Migrations & DatabaseSeeder
+    ├── lang/                               # Terjemahan id.json & en.json
+    ├── public/                             # index.php, css/app.css, images/
+    ├── resources/views/                    # Blade views (public, owner, tenant)
+    ├── routes/web.php
+    └── storage/certs/                      # CA TLS (isrgrootx1.pem)
 ```
 
-## Concepts Applied
+## Menjalankan Secara Lokal
 
-Pengembangan Tinggal-in juga menerapkan konsep yang dipelajari dalam mata kuliah Web Programming, antara lain:
+### Prasyarat
+- PHP `^8.4` dengan ekstensi `pdo_sqlite` (atau `pdo_mysql`), `gd`, `intl`, `zip`, `mbstring`
+- Composer 2.x
 
-- **Laravel & MVC:** Memisahkan Model, View, dan Controller.
-- **Routing & Controller:** Mengatur URL dan alur proses aplikasi.
-- **Blade Template Engine:** Menggunakan template, conditional statements, dan looping.
-- **Database Migration:** Mengatur struktur tabel database.
-- **Eloquent ORM & Relationships:** Mengelola data dan hubungan antar-model.
-- **CRUD:** Membuat, membaca, memperbarui, dan menghapus data.
-- **Form Validation:** Memvalidasi input pengguna.
-- **Seeder:** Menyediakan data awal untuk kebutuhan pengujian.
-- **Middleware:** Mengatur akses halaman berdasarkan role.
-- **Session & Authentication:** Mengelola sesi dan autentikasi pengguna.
-- **Localization:** Mendukung pengaturan bahasa aplikasi.
-
-## Installation & Setup
-
-### Requirements
-
-Pastikan perangkat sudah memiliki:
-
-- PHP
-- Composer
-- MySQL-compatible database
-- Laravel dependencies
-
-### 1. Clone Repository
-
-```bash
-git clone <repository-url>
-cd tinggal-in
-```
-
-### 2. Install Dependencies
-
-```bash
-composer install
-```
-
-### 3. Environment Configuration
-
-Salin file `.env.example` menjadi `.env`, kemudian sesuaikan konfigurasi database.
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=your-database-host
-DB_PORT=4000
-DB_DATABASE=your-database-name
-DB_USERNAME=your-username
-DB_PASSWORD=your-password
-```
-
-Sesuaikan konfigurasi tersebut dengan informasi database yang digunakan.
-
-### 4. Generate Application Key
-
-```bash
-php artisan key:generate
-```
-
-### 5. Run Database Migration
-
-```bash
-php artisan migrate
-```
-
-Jika tersedia seeder untuk data awal:
-
-```bash
-php artisan db:seed
-```
-
-### 6. Create Storage Link
-
-```bash
-php artisan storage:link
-```
-
-### 7. Run Application
-
-```bash
-php artisan serve
-```
-
-Buka aplikasi melalui:
-
-```text
-http://127.0.0.1:8000
-```
-
-## Demo Accounts
-
-Akun berikut digunakan untuk kebutuhan demonstrasi aplikasi.
-
-| Role   | Email                                          |
-| ------ | ---------------------------------------------- |
-| Owner  | [owner@tinggal.in](mailto\:owner@tinggal.in)   |
-| Admin  | [admin@tinggal.in](mailto\:admin@tinggal.in)   |
-| Tenant | [tenant@tinggal.in](mailto\:tenant@tinggal.in) |
-
-**Password:** `password123`
-
-## Notes
-
-- Pastikan konfigurasi database sudah sesuai sebelum menjalankan migration.
-- Jangan membagikan file `.env` karena berisi informasi konfigurasi dan kredensial.
-- Tampilan frontend menggunakan asset CDN sehingga tidak memerlukan proses npm build untuk menjalankan aplikasi dalam konfigurasi proyek ini.
-
-## Project Purpose
-
-Tinggal-in dikembangkan sebagai proyek pembelajaran Web Programming dengan menerapkan konsep pengembangan aplikasi web menggunakan Laravel, pengelolaan database, serta implementasi fitur berdasarkan kebutuhan masing-masing pengguna.
-
-## Menjalankan lokal
+### Langkah Instalasi
 
 ```bash
 cd tinggalin
 composer install
-cp .env.example .env && php artisan key:generate
-touch database/database.sqlite
-php artisan migrate --seed      # data demo: owner@ / admin@ / tenant@tinggal.in, password: password123
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite   # di Windows PowerShell: New-Item database/database.sqlite
+php artisan migrate --seed
 php artisan serve
 ```
 
-## Deploy gratis: TiDB Cloud + Hugging Face Spaces
+Buka aplikasi di `http://127.0.0.1:8000`.
 
-Bukti pembayaran disimpan di database (diperkecil menjadi JPEG) dan hanya dapat dibuka setelah login,
-jadi aplikasi tidak butuh disk permanen.
+## Akun Demo
 
-1. **Database** — di tidbcloud.com buat cluster *Serverless* → **Connect** → catat host, port (4000), user (`xxxx.root`), password. Jalankan `CREATE DATABASE tinggalin;` di SQL Editor.
-2. **Space** — di huggingface.co → *New Space* → SDK **Docker** (Blank), visibility sesuai kebutuhan.
-3. **Push kode** ke Space (repo ini sudah berisi `Dockerfile` dan front matter di atas):
-   ```bash
-   git remote add space https://huggingface.co/spaces/USERNAME/NAMA-SPACE
-   git push space main
-   ```
-   (git akan meminta username dan *access token* HF dengan izin write.)
-4. **Settings → Variables and secrets** — isi sesuai `tinggalin/.env.production.example`. Minimal:
-   - Secrets: `APP_KEY`, `DB_PASSWORD`, `OWNER_PASSWORD`
-   - Variables: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://USERNAME-NAMA-SPACE.hf.space`, `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=4000`, `DB_DATABASE=tinggalin`, `DB_USERNAME`, `SESSION_SECURE_COOKIE=true`, `SESSION_SAME_SITE=none`, `OWNER_EMAIL`
-   - `OWNER_PASSWORD` harus minimal 10 karakter. Password ini hanya dipakai untuk membuat akun owner jika belum ada; jika provisioning gagal, startup berhenti dan penyebabnya tampil di log deploy.
-   - Opsional: `SEED_DEMO=true` untuk mengisi data demo sekali saja.
-5. Space akan build dan start; migrasi tabel berjalan otomatis. Buka `https://USERNAME-NAMA-SPACE.hf.space` (alamat langsung, bukan halaman huggingface.co) lalu login.
-6. Setelah bisa login, **hapus `OWNER_PASSWORD`** dari Secrets.
+| Role   | Email                  | Password       |
+| ------ | ---------------------- | -------------- |
+| Owner  | `owner@tinggalin.com`  | `ownerKos123`  |
+| Admin  | `admin@tinggalin.com`  | `adminKos123`  |
+| Tenant | `tenant@tinggalin.com` | `tenantKos123` |
 
-Untuk reset password Owner tanpa mengubah data akun lain, jalankan perintah ini dari shell service:
+> Atur `SHOW_DEMO_ACCOUNTS=false` di environment produksi untuk menyembunyikan kotak akun demo di halaman login.
+
+## Perintah Artisan Kustom
+
+Untuk provisioning akun di produksi tanpa data demo:
 
 ```bash
-php artisan tinggal:create-owner --password-only
+# Buat atau reset akun Owner (idempoten, password minimal 10 karakter)
+php artisan tinggal:create-owner owner@domain.com --name="Nama Owner" --phone="0812xxxx"
+
+# Buat akun Admin baru (tidak menimpa akun yang sudah ada)
+php artisan tinggal:create-admin admin@domain.com --name="Nama Admin" --phone="0813xxxx"
 ```
 
-Email diambil dari `OWNER_EMAIL`; password baru dimasukkan secara interaktif.
+## Deployment Produksi: Railway (Docker) + TiDB Cloud
 
-Catatan: Space gratis dapat tidur saat lama tidak diakses dan akan bangun lagi saat ada kunjungan.
+Aplikasi berjalan live di **[https://tinggalin-production.up.railway.app/](https://tinggalin-production.up.railway.app/)**.
 
+Karena bukti pembayaran disimpan di database (diperkecil menjadi JPEG base64), aplikasi tidak membutuhkan disk permanen.
+
+1. **Database (TiDB Cloud):** Buat cluster *Serverless* di tidbcloud.com → **Connect** → catat host, port (`4000`), user, dan password. Jalankan `CREATE DATABASE tinggalin;` di SQL Editor.
+2. **Project Railway:** Hubungkan repositori ini ke Railway (Railway otomatis mendeteksi `Dockerfile` di root repositori).
+3. **Environment Variables:** Isi sesuai `tinggalin/.env.production.example`:
+   - `APP_NAME=Tinggal.in`
+   - `APP_ENV=production`
+   - `APP_DEBUG=false`
+   - `APP_KEY` (dari `php artisan key:generate --show`)
+   - `APP_URL=https://tinggalin-production.up.railway.app`
+   - `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`
+   - `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=4000`, `DB_DATABASE=tinggalin`, `DB_USERNAME`, `DB_PASSWORD`
+   - `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=true`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`
+   - `OWNER_EMAIL`, `OWNER_PASSWORD` (opsional saat start pertama; hapus `OWNER_PASSWORD` setelah berhasil login)
+   - `SHOW_DEMO_ACCOUNTS=false`, `SEED_DEMO=false`
+4. **Startup Otomatis:** Saat container dijalankan, `docker/entrypoint.sh` otomatis menjalankan migrasi database (`--force`), provisioning Owner (jika `OWNER_EMAIL` & `OWNER_PASSWORD` diisi), demo seed opsional (`SEED_DEMO=true`), serta caching `config`, `route`, dan `view`. Health check tersedia di endpoint `/up`.
+
+## Catatan
+
+- Jangan pernah mengunggah atau membagikan file `.env` yang berisi kredensial asli.
+- Tampilan frontend tidak membutuhkan proses `npm run build` untuk dijalankan.
+- Untuk detail arsitektur, ERD database, daftar lengkap endpoint, middleware, dan aturan validasi, lihat [DOKUMENTASI.md](DOKUMENTASI.md).
