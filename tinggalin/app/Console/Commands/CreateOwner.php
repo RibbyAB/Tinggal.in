@@ -13,7 +13,8 @@ class CreateOwner extends Command
         {--name=Owner : Nama owner}
         {--phone= : Nomor telepon}
         {--password= : Password (kosongkan agar diminta secara interaktif)}
-        {--if-missing : Jangan reset akun Owner yang sudah ada}';
+        {--if-missing : Jangan reset akun Owner yang sudah ada}
+        {--password-only : Ganti password akun Owner yang sudah ada saja}';
 
     protected $description = 'Buat atau reset akun Owner pertama untuk deployment produksi (tanpa data demo)';
 
@@ -27,7 +28,15 @@ class CreateOwner extends Command
             return self::FAILURE;
         }
 
-        if ($this->option('if-missing') && User::where('email', $email)->where('role', 'OWNER')->exists()) {
+        $existingOwner = User::where('email', $email)->where('role', 'OWNER')->first();
+
+        if ($this->option('password-only') && ! $existingOwner) {
+            $this->error("Akun Owner tidak ditemukan: {$email}");
+
+            return self::FAILURE;
+        }
+
+        if ($this->option('if-missing') && $existingOwner) {
             $this->info("Akun Owner sudah ada: {$email}");
 
             return self::SUCCESS;
@@ -39,6 +48,16 @@ class CreateOwner extends Command
             $this->error('Password minimal 10 karakter.');
 
             return self::FAILURE;
+        }
+
+        if ($this->option('password-only')) {
+            $existingOwner->update([
+                'password' => Hash::make($password),
+            ]);
+
+            $this->info("Password akun Owner diperbarui: {$email}");
+
+            return self::SUCCESS;
         }
 
         $user = User::updateOrCreate(

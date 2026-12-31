@@ -237,5 +237,13 @@ jadi aplikasi tidak butuh disk permanen.
 5. Space akan build dan start; migrasi tabel berjalan otomatis. Buka `https://USERNAME-NAMA-SPACE.hf.space` (alamat langsung, bukan halaman huggingface.co) lalu login.
 6. Setelah bisa login, **hapus `OWNER_PASSWORD`** dari Secrets.
 
+Untuk reset password Owner tanpa mengubah data akun lain, jalankan perintah ini dari shell service:
+
+```bash
+php artisan tinggal:create-owner --password-only
+```
+
+Email diambil dari `OWNER_EMAIL`; password baru dimasukkan secara interaktif.
+
 Catatan: Space gratis dapat tidur saat lama tidak diakses dan akan bangun lagi saat ada kunjungan.
 
