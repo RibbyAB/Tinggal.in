@@ -232,6 +232,7 @@ jadi aplikasi tidak butuh disk permanen.
 4. **Settings → Variables and secrets** — isi sesuai `tinggalin/.env.production.example`. Minimal:
    - Secrets: `APP_KEY`, `DB_PASSWORD`, `OWNER_PASSWORD`
    - Variables: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://USERNAME-NAMA-SPACE.hf.space`, `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT=4000`, `DB_DATABASE=tinggalin`, `DB_USERNAME`, `SESSION_SECURE_COOKIE=true`, `SESSION_SAME_SITE=none`, `OWNER_EMAIL`
+   - `OWNER_PASSWORD` harus minimal 10 karakter. Password ini hanya dipakai untuk membuat akun owner jika belum ada; jika provisioning gagal, startup berhenti dan penyebabnya tampil di log deploy.
    - Opsional: `SEED_DEMO=true` untuk mengisi data demo sekali saja.
 5. Space akan build dan start; migrasi tabel berjalan otomatis. Buka `https://USERNAME-NAMA-SPACE.hf.space` (alamat langsung, bukan halaman huggingface.co) lalu login.
 6. Setelah bisa login, **hapus `OWNER_PASSWORD`** dari Secrets.

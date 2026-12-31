@@ -11,9 +11,9 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force
 fi
 
-# Owner pertama dari secret (idempoten). Hapus OWNER_PASSWORD setelah login pertama.
+# Owner pertama dari secret; akun yang sudah ada tidak di-reset saat restart.
 if [ -n "$OWNER_EMAIL" ] && [ -n "$OWNER_PASSWORD" ]; then
-    php artisan tinggal:create-owner "$OWNER_EMAIL" --name="${OWNER_NAME:-Owner}" --password="$OWNER_PASSWORD" || true
+    php artisan tinggal:create-owner "$OWNER_EMAIL" --name="${OWNER_NAME:-Owner}" --password="$OWNER_PASSWORD" --if-missing
 fi
 
 # Data demo (opsional, hanya jika belum ada kamar): set SEED_DEMO=true

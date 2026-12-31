@@ -12,7 +12,8 @@ class CreateOwner extends Command
         {email? : Email login owner (default: OWNER_EMAIL)}
         {--name=Owner : Nama owner}
         {--phone= : Nomor telepon}
-        {--password= : Password (kosongkan agar diminta secara interaktif)}';
+        {--password= : Password (kosongkan agar diminta secara interaktif)}
+        {--if-missing : Jangan reset akun Owner yang sudah ada}';
 
     protected $description = 'Buat atau reset akun Owner pertama untuk deployment produksi (tanpa data demo)';
 
@@ -24,6 +25,12 @@ class CreateOwner extends Command
             $this->error('Format email tidak valid. Berikan email sebagai argumen atau atur OWNER_EMAIL.');
 
             return self::FAILURE;
+        }
+
+        if ($this->option('if-missing') && User::where('email', $email)->where('role', 'OWNER')->exists()) {
+            $this->info("Akun Owner sudah ada: {$email}");
+
+            return self::SUCCESS;
         }
 
         $password = $this->option('password') ?: $this->secret('Password (minimal 10 karakter)');
